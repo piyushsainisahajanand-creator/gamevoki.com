@@ -5,7 +5,7 @@
   window.__APPCRATE_UNIVERSAL_GAM_ADS_INITIALIZED__ = true;
 
   const GPT_SCRIPT_URL = "https://securepubads.g.doubleclick.net/tag/js/gpt.js";
-    const CONVERSION_SEND_TO = ""; // previous shared Ads event is off on this domain
+    const CONVERSION_SEND_TO = "AW-18594950991/b1hmCN-Xmb8dEM_e4aJF"; // previous shared Ads event is off on this domain
   const CONFIG = {
     native01: "/23393188659/gamevoki.com_d1",
     native02: "/23393188659/gamevoki.com_d2",
@@ -209,6 +209,7 @@
 
   const attachConversionTracking = () => {
     if (window.__APPCRATE_CONVERSION_LISTENER_ADDED__) return;
+    if (event.slot !== webInterstitialSlot) return;
     if (!window.googletag?.pubads) return;
     window.__APPCRATE_CONVERSION_LISTENER_ADDED__ = true;
 

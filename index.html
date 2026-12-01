@@ -16,8 +16,6 @@
     <link rel="stylesheet" href="assets/css/site-searchfe0d.css?v=search-layer-fix-20260711" data-site-search-style />
     <link rel="stylesheet" href="assets/css/footer-policyb073.css?v=no-green-cta-20260824" />
     <!-- Google tag (gtag.js) -->
-<script async src="https://www.googletagmanager.com/gtag/js?id=G-4Z55DECL87"></script>
-
 <script>
   window.dataLayer = window.dataLayer || [];
 
@@ -25,6 +23,19 @@
     dataLayer.push(arguments);
   }
 
+  // Consent Mode v2 default: must run before gtag.js loads and before any config/event call,
+  // otherwise Google Ads hits are silently suppressed (GA4 still pings; Ads does not).
+  gtag('consent', 'default', {
+    'ad_storage': 'denied',
+    'ad_user_data': 'denied',
+    'ad_personalization': 'denied',
+    'analytics_storage': 'denied',
+    'wait_for_update': 500
+  });
+</script>
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-4Z55DECL87"></script>
+
+<script>
   gtag('js', new Date());
 
   // Google Analytics
@@ -36,10 +47,13 @@
   // Google Ads conversion helper for gamevoki.com
   function gtag_report_conversion(url) {
     var callback = function () { if (typeof url != 'undefined') { window.location = url; } };
-    gtag('event', 'conversion', { 'send_to': 'AW-18594950991/b1hmCN-Xmb8dEM_e4aJF', 'event_callback': callback });
+    gtag('event', 'conversion', { 'send_to': 'AW-18594950991/b1hmCN-Xmb8dEM_e4aJF', 'event_callback': callback, 'event_timeout': 2000, 'transport_type': 'beacon' });
     return false;
   }
-  // Fire the conversion when a visitor clicks a Play / Download / store button (once per click; the page's own flow continues)
+  // Fire the conversion when a visitor clicks a Play / Download / store button (once per click; the page's own flow continues).
+  // Plain same-tab clicks on a real link are delayed (preventDefault) until the conversion hit is sent or times out (max 2s),
+  // so page navigation cannot abort the request. Ctrl/Cmd/Shift/Alt/middle-click and target="_blank" open a new tab/window,
+  // so the current page never unloads for those and default behavior is left untouched.
   (function () {
     var SEL = '#playBtn, #launchPlayBtn, .btn-down, .sticky-download-cta__button, .gm-store-btn, a[href*="play.google.com"], a[href*="apps.apple.com"]';
     var last = 0;
@@ -49,7 +63,16 @@
       var now = Date.now();
       if (now - last < 1500) return;
       last = now;
-      try { gtag_report_conversion(); } catch (err) {}
+
+      var opensNewContext = (t.tagName === 'A' && t.target === '_blank') || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey || e.button === 1;
+      var href = (t.tagName === 'A' && t.hasAttribute('href')) ? t.href : null;
+
+      if (href && !opensNewContext) {
+        e.preventDefault();
+        try { gtag_report_conversion(href); } catch (err) { window.location = href; }
+      } else {
+        try { gtag_report_conversion(); } catch (err) {}
+      }
     }, true);
   })();
 </script>

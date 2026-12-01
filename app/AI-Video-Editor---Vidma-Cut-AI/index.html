@@ -74,10 +74,13 @@
   // Google Ads conversion helper for gamevoki.com
   function gtag_report_conversion(url) {
     var callback = function () { if (typeof url != 'undefined') { window.location = url; } };
-    gtag('event', 'conversion', { 'send_to': 'AW-18594950991/b1hmCN-Xmb8dEM_e4aJF', 'event_callback': callback });
+    gtag('event', 'conversion', { 'send_to': 'AW-18594950991/b1hmCN-Xmb8dEM_e4aJF', 'event_callback': callback, 'event_timeout': 2000, 'transport_type': 'beacon' });
     return false;
   }
-  // Fire the conversion when a visitor clicks a Play / Download / store button (once per click; the page's own flow continues)
+  // Fire the conversion when a visitor clicks a Play / Download / store button (once per click; the page's own flow continues).
+  // Plain same-tab clicks on a real link are delayed (preventDefault) until the conversion hit is sent or times out (max 2s),
+  // so page navigation cannot abort the request. Ctrl/Cmd/Shift/Alt/middle-click and target="_blank" open a new tab/window,
+  // so the current page never unloads for those and default behavior is left untouched.
   (function () {
     var SEL = '#playBtn, #launchPlayBtn, .btn-down, .sticky-download-cta__button, .gm-store-btn, a[href*="play.google.com"], a[href*="apps.apple.com"]';
     var last = 0;
@@ -87,7 +90,16 @@
       var now = Date.now();
       if (now - last < 1500) return;
       last = now;
-      try { gtag_report_conversion(); } catch (err) {}
+
+      var opensNewContext = (t.tagName === 'A' && t.target === '_blank') || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey || e.button === 1;
+      var href = (t.tagName === 'A' && t.hasAttribute('href')) ? t.href : null;
+
+      if (href && !opensNewContext) {
+        e.preventDefault();
+        try { gtag_report_conversion(href); } catch (err) { window.location = href; }
+      } else {
+        try { gtag_report_conversion(); } catch (err) {}
+      }
     }, true);
   })();
 </script>
