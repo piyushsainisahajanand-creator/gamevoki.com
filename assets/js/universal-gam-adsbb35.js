@@ -214,6 +214,7 @@
 
     const firedUnits = new Set();
     googletag.pubads().addEventListener("impressionViewable", (event) => {
+      if (event.slot !== webInterstitialSlot) return;
       if (typeof window.gtag !== "function") return;
       let unit = "";
       try {
