@@ -208,10 +208,9 @@
 
 
   const attachConversionTracking = () => {
-    if (window.__APPCRATE_CONVERSION_LISTENER_ADDED__) return;
-    if (event.slot !== webInterstitialSlot) return;
-    if (!window.googletag?.pubads) return;
-    window.__APPCRATE_CONVERSION_LISTENER_ADDED__ = true;
+     if (window.APPCRATE_INTERSTITIAL_CONVERSION_LISTENER_ADDED) return;
+    if (!window.googletag?.pubads || !webInterstitialSlot) return;
+    window.APPCRATE_INTERSTITIAL_CONVERSION_LISTENER_ADDED = true;
 
     const firedUnits = new Set();
     googletag.pubads().addEventListener("impressionViewable", (event) => {
@@ -229,9 +228,9 @@
   };
   
   const enableServicesOnce = () => {
+     attachConversionTracking();
     if (servicesEnabled || window.__APPCRATE_GPT_SERVICES_ENABLED__) return;
     googletag.enableServices();
-        attachConversionTracking();
     servicesEnabled = true;
     window.__APPCRATE_GPT_SERVICES_ENABLED__ = true;
   };
